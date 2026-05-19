@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prueba Diagnóstica · Análisis de Datos de Investigación · ISTCGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- SheetJS para exportar Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --azul-profundo:#0B2545;
+    --azul-medio:#13315C;
+    --azul-acento:#1E5F9F;
+    --azul-claro:#8DA9C4;
+    --crema:#F5F3EE;
+    --blanco:#FFFFFF;
+    --gris-1:#F2F4F7;
+    --gris-2:#E4E7EC;
+    --gris-3:#98A2B3;
+    --gris-4:#475467;
+    --texto:#101828;
+    --exito:#2D6A4F;
+    --alerta:#B45309;
+    --error:#B42318;
+    --sombra-suave:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.10);
+    --sombra-media:0 4px 8px -2px rgba(16,24,40,.10),0 2px 4px -2px rgba(16,24,40,.06);
+    --sombra-alta:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03);
+    --radio-s:6px;
+    --radio-m:10px;
+    --radio-l:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',-apple-system,sans-serif;
+    color:var(--texto);
+    background:var(--crema);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  /* Fondo decorativo sutil */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(30,95,159,.06), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(11,37,69,.05), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .app{position:relative;z-index:1}
+
+  /* Header institucional */
+  .barra-superior{
+    background:var(--azul-profundo);
+    color:#fff;
+    padding:14px 0;
+    border-bottom:3px solid var(--azul-acento);
+  }
+  .barra-inner{
+    max-width:1200px;margin:0 auto;padding:0 28px;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+  }
+  .marca{display:flex;align-items:center;gap:14px}
+  .marca-logo{
+    width:42px;height:42px;border-radius:8px;
+    background:linear-gradient(135deg,#fff,var(--gris-2));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:700;color:var(--azul-profundo);
+    font-size:20px;letter-spacing:-.5px;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);
+  }
+  .marca-text h1{
+    font-family:'Fraunces',serif;font-size:17px;font-weight:600;
+    letter-spacing:.2px;line-height:1.2;
+  }
+  .marca-text p{font-size:11.5px;opacity:.78;letter-spacing:1.2px;text-transform:uppercase}
+  .toggle-rol{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:99px;padding:3px}
+  .toggle-rol button{
+    background:transparent;border:none;color:#fff;
+    padding:6px 14px;border-radius:99px;font-size:12.5px;
+    font-family:inherit;font-weight:500;cursor:pointer;
+    transition:all .2s;letter-spacing:.3px;
+  }
+  .toggle-rol button.activo{background:#fff;color:var(--azul-profundo)}
+
+  /* Layout */
+  .contenedor{max-width:1100px;margin:0 auto;padding:40px 28px 80px}
+  @media (max-width:640px){.contenedor{padding:24px 16px 60px}}
+
+  /* Tarjetas */
+  .card{
+    background:#fff;border:1px solid var(--gris-2);
+    border-radius:var(--radio-l);box-shadow:var(--sombra-suave);
+    overflow:hidden;
+  }
+  .card-head{
+    padding:28px 32px 20px;
+    border-bottom:1px solid var(--gris-2);
+    background:linear-gradient(180deg,#fff,var(--gris-1));
+  }
+  .card-head .etiqueta{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;color:var(--azul-acento);
+    letter-spacing:2px;text-transform:uppercase;font-weight:500;
+    margin-bottom:8px;
+  }
+  .card-head h2{
+    font-family:'Fraunces',serif;font-size:28px;font-weight:600;
+    color:var(--azul-profundo);letter-spacing:-.5px;line-height:1.15;
+  }
+  .card-head p.sub{color:var(--gris-4);margin-top:8px;font-size:14.5px;max-width:60ch}
+  .card-body{padding:28px 32px 32px}
+  @media (max-width:640px){
+    .card-head,.card-body{padding-left:20px;padding-right:20px}
+  }
+
+  /* Formulario */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:640px){.form-grid{grid-template-columns:1fr}}
+  .field label{
+    display:block;font-size:12.5px;font-weight:600;
+    color:var(--azul-medio);margin-bottom:6px;
+    letter-spacing:.3px;text-transform:uppercase;
+  }
+  .field input,.field select{
+    width:100%;padding:11px 14px;
+    font-size:14.5px;font-family:inherit;color:var(--texto);
+    background:#fff;border:1.5px solid var(--gris-2);
+    border-radius:var(--radio-s);transition:all .15s;
+    outline:none;
+  }
+  .field input:focus,.field select:focus{
+    border-color:var(--azul-acento);
+    box-shadow:0 0 0 4px rgba(30,95,159,.12);
+  }
+  .field .ayuda{font-size:12px;color:var(--gris-3);margin-top:4px}
+  .field.error input,.field.error select{border-color:var(--error)}
+  .field.error .msg-error{color:var(--error);font-size:12px;margin-top:4px}
+
+  /* Botones */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;font-size:14.5px;font-family:inherit;font-weight:600;
+    border-radius:var(--radio-s);border:none;cursor:pointer;
+    transition:all .15s;letter-spacing:.2px;
+  }
+  .btn-primary{background:var(--azul-profundo);color:#fff}
+  .btn-primary:hover:not(:disabled){background:var(--azul-medio);transform:translateY(-1px);box-shadow:var(--sombra-media)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{background:transparent;color:var(--azul-acento);border:1.5px solid var(--gris-2)}
+  .btn-ghost:hover{background:var(--gris-1);border-color:var(--azul-claro)}
+  .btn-export{
+    background:var(--exito);color:#fff;
+  }
+  .btn-export:hover{background:#1B5239;transform:translateY(-1px)}
+  .btn-danger{background:#fff;color:var(--error);border:1.5px solid var(--gris-2)}
+  .btn-danger:hover{background:#FEF3F2;border-color:var(--error)}
+
+  /* Aviso ético */
+  .aviso{
+    margin-top:24px;padding:14px 18px;
+    background:#FFFBEB;border:1px solid #FDE68A;
+    border-left:4px solid var(--alerta);
+    border-radius:var(--radio-s);
+    font-size:13px;color:#78350F;line-height:1.5;
+  }
+  .aviso strong{display:block;margin-bottom:4px;color:#92400E}
+
+  /* Barra de progreso */
+  .progreso-wrap{
+    display:flex;align-items:center;gap:14px;
+    margin-bottom:24px;padding:14px 18px;
+    background:#fff;border:1px solid var(--gris-2);
+    border-radius:var(--radio-m);
+  }
+  .progreso-barra{
+    flex:1;height:8px;background:var(--gris-2);
+    border-radius:99px;overflow:hidden;
+  }
+  .progreso-fill{
+    height:100%;background:linear-gradient(90deg,var(--azul-acento),var(--azul-profundo));
+    border-radius:99px;transition:width .35s cubic-bezier(.4,0,.2,1);
+  }
+  .progreso-text{
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+    color:var(--azul-medio);font-weight:500;white-space:nowrap;
+  }
+  .info-estudiante{
+    font-size:13px;color:var(--gris-4);
+    padding:10px 18px;background:var(--gris-1);
+    border-radius:var(--radio-s);margin-bottom:16px;
+  }
+  .info-estudiante strong{color:var(--azul-profundo)}
+
+  /* Pregunta */
+  .pregunta-card{
+    background:#fff;border:1px solid var(--gris-2);
+    border-radius:var(--radio-l);box-shadow:var(--sombra-suave);
+    padding:32px 36px;
+    animation:fade-in .35s ease;
+  }
+  @media (max-width:640px){.pregunta-card{padding:24px 20px}}
+  @keyframes fade-in{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .num-pregunta{
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    color:var(--azul-acento);letter-spacing:2px;
+    text-transform:uppercase;font-weight:500;margin-bottom:8px;
+  }
+  .area-tema{
+    display:inline-block;font-size:11px;font-weight:600;
+    padding:3px 10px;border-radius:99px;
+    background:var(--gris-1);color:var(--gris-4);
+    margin-bottom:14px;letter-spacing:.4px;
+  }
+  .enunciado{
+    font-family:'Fraunces',serif;font-size:22px;font-weight:500;
+    line-height:1.35;color:var(--texto);letter-spacing:-.2px;
+    margin-bottom:24px;
+  }
+  @media (max-width:640px){.enunciado{font-size:19px}}
+
+  .opciones{display:flex;flex-direction:column;gap:10px}
+  .opcion{
+    display:flex;align-items:flex-start;gap:14px;
+    padding:14px 18px;
+    background:#fff;border:1.5px solid var(--gris-2);
+    border-radius:var(--radio-m);cursor:pointer;
+    transition:all .15s;
+  }
+  .opcion:hover{background:var(--gris-1);border-color:var(--azul-claro)}
+  .opcion input[type="radio"]{
+    margin:0;margin-top:3px;
+    accent-color:var(--azul-acento);
+    width:18px;height:18px;cursor:pointer;flex-shrink:0;
+  }
+  .opcion.seleccionada{
+    background:#EFF6FF;border-color:var(--azul-acento);
+    box-shadow:0 0 0 3px rgba(30,95,159,.1);
+  }
+  .opcion-letra{
+    font-family:'JetBrains Mono',monospace;font-weight:600;
+    color:var(--azul-medio);font-size:13.5px;flex-shrink:0;min-width:18px;
+  }
+  .opcion-texto{font-size:14.5px;line-height:1.45;color:var(--texto)}
+
+  /* Navegación */
+  .nav-pregunta{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:28px;gap:12px;flex-wrap:wrap;
+  }
+  .nav-pregunta .izq{display:flex;gap:10px}
+  .indicadores{
+    display:flex;gap:5px;flex-wrap:wrap;justify-content:center;
+    margin:18px 0 6px;
+  }
+  .indicador{
+    width:26px;height:26px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--gris-2);color:var(--gris-4);
+    font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace;
+    cursor:pointer;transition:all .15s;border:none;
+  }
+  .indicador.respondida{background:var(--azul-medio);color:#fff}
+  .indicador.actual{
+    background:var(--azul-acento);color:#fff;
+    box-shadow:0 0 0 3px rgba(30,95,159,.2);
+  }
+
+  /* Resultado */
+  .resultado{
+    text-align:center;padding:50px 32px;
+    background:linear-gradient(180deg,#fff,var(--gris-1));
+  }
+  .resultado-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:80px;height:80px;border-radius:50%;
+    background:linear-gradient(135deg,var(--azul-acento),var(--azul-profundo));
+    color:#fff;margin-bottom:24px;
+    box-shadow:0 12px 30px -8px rgba(11,37,69,.4);
+    font-size:36px;
+  }
+  .resultado h2{
+    font-family:'Fraunces',serif;font-size:32px;font-weight:600;
+    color:var(--azul-profundo);margin-bottom:8px;letter-spacing:-.5px;
+  }
+  .resultado .saludo{color:var(--gris-4);font-size:15px;margin-bottom:32px}
+  .puntaje-grande{
+    font-family:'Fraunces',serif;font-size:72px;font-weight:600;
+    color:var(--azul-profundo);line-height:1;letter-spacing:-2px;
+  }
+  .puntaje-grande span{color:var(--gris-3);font-weight:400}
+  .puntaje-label{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    color:var(--azul-acento);letter-spacing:3px;text-transform:uppercase;
+    margin-top:10px;
+  }
+  .resultado-meta{
+    display:flex;justify-content:center;gap:32px;
+    margin-top:32px;padding-top:24px;border-top:1px dashed var(--gris-2);
+    flex-wrap:wrap;
+  }
+  .meta-item{text-align:left}
+  .meta-item .k{
+    font-size:11px;color:var(--gris-3);text-transform:uppercase;
+    letter-spacing:1px;font-weight:500;
+  }
+  .meta-item .v{font-size:14px;color:var(--azul-profundo);font-weight:600;margin-top:3px}
+  .resultado-msg{
+    margin-top:28px;padding:16px 20px;
+    background:#EFF6FF;border:1px solid #DBEAFE;
+    border-radius:var(--radio-m);color:var(--azul-medio);
+    font-size:13.5px;line-height:1.55;max-width:520px;margin-left:auto;margin-right:auto;
+  }
+
+  /* Docente */
+  .docente-resumen{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+    margin-bottom:24px;
+  }
+  @media (max-width:768px){.docente-resumen{grid-template-columns:repeat(2,1fr)}}
+  .stat-card{
+    background:#fff;border:1px solid var(--gris-2);
+    border-radius:var(--radio-m);padding:18px 20px;
+  }
+  .stat-card .label{
+    font-size:11px;color:var(--gris-3);text-transform:uppercase;
+    letter-spacing:1.2px;font-weight:500;
+  }
+  .stat-card .valor{
+    font-family:'Fraunces',serif;font-size:32px;font-weight:600;
+    color:var(--azul-profundo);margin-top:6px;line-height:1;letter-spacing:-1px;
+  }
+  .stat-card .extra{font-size:12px;color:var(--gris-4);margin-top:6px}
+
+  .tabla-wrap{
+    background:#fff;border:1px solid var(--gris-2);
+    border-radius:var(--radio-l);overflow:hidden;
+  }
+  .tabla-head{
+    padding:18px 22px;background:linear-gradient(180deg,#fff,var(--gris-1));
+    border-bottom:1px solid var(--gris-2);
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;flex-wrap:wrap;
+  }
+  .tabla-head h3{
+    font-family:'Fraunces',serif;font-size:18px;font-weight:600;
+    color:var(--azul-profundo);
+  }
+  .tabla-head .acciones{display:flex;gap:8px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead{background:var(--azul-profundo);color:#fff}
+  th{
+    text-align:left;padding:11px 16px;font-weight:600;
+    font-size:11.5px;text-transform:uppercase;letter-spacing:1px;
+  }
+  td{padding:13px 16px;border-top:1px solid var(--gris-2);color:var(--texto)}
+  tbody tr:hover{background:var(--gris-1)}
+  .badge-puntaje{
+    display:inline-block;font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;
+  }
+  .badge-alto{background:#ECFDF3;color:var(--exito)}
+  .badge-medio{background:#FFFAEB;color:var(--alerta)}
+  .badge-bajo{background:#FEF3F2;color:var(--error)}
+  .badge-sede{
+    display:inline-block;font-size:11px;font-weight:600;
+    padding:2px 8px;border-radius:4px;
+    background:var(--gris-1);color:var(--gris-4);
+    letter-spacing:.4px;
+  }
+  .vacio{
+    padding:60px 32px;text-align:center;color:var(--gris-3);
+  }
+  .vacio-icon{font-size:48px;margin-bottom:12px;opacity:.4}
+  .vacio p{font-size:14px}
+
+  /* Análisis por ítem */
+  .item-row{
+    padding:14px 18px;border-top:1px solid var(--gris-2);
+    display:grid;grid-template-columns:60px 1fr auto auto;gap:14px;align-items:center;
+  }
+  .item-row:first-child{border-top:none}
+  .item-num{
+    font-family:'JetBrains Mono',monospace;font-weight:600;
+    color:var(--azul-acento);font-size:13px;
+  }
+  .item-enunciado{font-size:13px;color:var(--texto);line-height:1.4}
+  .item-area{font-size:11px;color:var(--gris-3);margin-top:3px}
+  .item-stats{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;
+    color:var(--gris-4);text-align:right;white-space:nowrap;
+  }
+  .item-stats strong{color:var(--azul-profundo)}
+  .barra-acierto{
+    width:100px;height:6px;background:var(--gris-2);
+    border-radius:99px;overflow:hidden;
+  }
+  .barra-acierto-fill{height:100%;border-radius:99px;transition:width .5s}
+  .barra-alta{background:var(--exito)}
+  .barra-media{background:var(--alerta)}
+  .barra-baja{background:var(--error)}
+  @media (max-width:640px){
+    .item-row{grid-template-columns:40px 1fr;gap:10px}
+    .item-stats,.barra-acierto{grid-column:span 2;text-align:left}
+  }
+
+  /* Modal */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(11,37,69,.55);
+    display:none;align-items:center;justify-content:center;
+    z-index:100;padding:20px;backdrop-filter:blur(3px);
+  }
+  .modal-bg.activo{display:flex}
+  .modal{
+    background:#fff;border-radius:var(--radio-l);
+    max-width:520px;width:100%;padding:28px 32px;
+    box-shadow:var(--sombra-alta);
+  }
+  .modal h3{
+    font-family:'Fraunces',serif;font-size:22px;font-weight:600;
+    color:var(--azul-profundo);margin-bottom:10px;
+  }
+  .modal p{color:var(--gris-4);font-size:14px;line-height:1.5;margin-bottom:20px}
+  .modal-acciones{display:flex;gap:10px;justify-content:flex-end}
+
+  /* Tabs docente */
+  .tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--gris-2)}
+  .tab{
+    background:transparent;border:none;padding:11px 18px;
+    font-family:inherit;font-size:13.5px;font-weight:500;
+    color:var(--gris-4);cursor:pointer;
+    border-bottom:2px solid transparent;
+    margin-bottom:-1px;transition:all .15s;
+  }
+  .tab:hover{color:var(--azul-medio)}
+  .tab.activa{color:var(--azul-profundo);border-bottom-color:var(--azul-acento);font-weight:600}
+
+  /* Pie */
+  .pie{
+    text-align:center;padding:24px;font-size:12px;color:var(--gris-3);
+    font-family:'JetBrains Mono',monospace;letter-spacing:.5px;
+  }
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Encabezado -->
+  <header class="barra-superior">
+    <div class="barra-inner">
+      <div class="marca">
+        <div class="marca-logo">CGE</div>
+        <div class="marca-text">
+          <h1>Análisis de Datos de Investigación</h1>
+          <p>Prueba diagnóstica · Período 2026-I</p>
+        </div>
+      </div>
+      <div class="toggle-rol" id="toggleRol">
+        <button class="activo" data-rol="estudiante">Estudiante</button>
+        <button data-rol="docente">Docente</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+
+    <!-- VISTA ESTUDIANTE: INGRESO -->
+    <section id="vistaIngreso" class="card">
+      <div class="card-head">
+        <div class="etiqueta">Paso 1 de 2 · Identificación</div>
+        <h2>Datos del estudiante</h2>
+        <p class="sub">Antes de iniciar, completa tus datos personales. Esta prueba diagnóstica está diseñada para identificar tus conocimientos previos al inicio del semestre.</p>
+      </div>
+      <div class="card-body">
+        <form id="formIngreso" autocomplete="off" novalidate>
+          <div class="form-grid">
+            <div class="field" style="grid-column:1/-1">
+              <label for="nombre">Nombre completo</label>
+              <input type="text" id="nombre" name="nombre" placeholder="Apellidos y nombres" required>
+              <div class="msg-error">Ingresa tu nombre completo.</div>
+            </div>
+            <div class="field">
+              <label for="cedula">Cédula / Identificación</label>
+              <input type="text" id="cedula" name="cedula" inputmode="numeric" pattern="[0-9]{6,15}" placeholder="Ej. 1804567890" required>
+              <div class="msg-error">Ingresa un número de cédula válido.</div>
+            </div>
+            <div class="field">
+              <label for="sede">Sede</label>
+              <select id="sede" name="sede" required>
+                <option value="">Selecciona una sede</option>
+                <option value="Ambato">Ambato</option>
+                <option value="Riobamba">Riobamba</option>
+              </select>
+              <div class="msg-error">Selecciona la sede.</div>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label for="carrera">Carrera</label>
+              <select id="carrera" name="carrera" required disabled>
+                <option value="">Primero selecciona una sede</option>
+              </select>
+              <div class="msg-error">Selecciona la carrera.</div>
+            </div>
+            <div class="field">
+              <label for="sexo">Sexo</label>
+              <select id="sexo" name="sexo" required>
+                <option value="">Selecciona</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Prefiero no indicar">Prefiero no indicar</option>
+              </select>
+              <div class="msg-error">Selecciona una opción.</div>
+            </div>
+            <div class="field">
+              <label for="edad">Edad</label>
+              <input type="number" id="edad" name="edad" min="16" max="80" placeholder="Ej. 22" required>
+              <div class="msg-error">Ingresa una edad válida (16–80).</div>
+            </div>
+            <div class="field">
+              <label for="telefono">Teléfono / WhatsApp</label>
+              <input type="tel" id="telefono" name="telefono" inputmode="numeric" pattern="[0-9+\s\-]{7,15}" placeholder="Ej. 0991234567" required>
+              <div class="msg-error">Ingresa un número de teléfono válido.</div>
+            </div>
+            <div class="field">
+              <label for="correo">Correo institucional</label>
+              <input type="email" id="correo" name="correo" placeholder="Ej. nombre@istcge.edu.ec" required>
+              <div class="msg-error">Ingresa un correo electrónico válido.</div>
+            </div>
+          </div>
+          <div class="aviso">
+            <strong>Aviso de evaluación diagnóstica</strong>
+            La prueba consta de 20 preguntas de selección múltiple. Al finalizar verás únicamente tu puntaje total. Por política pedagógica, no se mostrarán las respuestas correctas ni el detalle de aciertos.
+          </div>
+          <div style="margin-top:24px;display:flex;justify-content:flex-end">
+            <button type="submit" class="btn btn-primary">Comenzar la prueba →</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA ESTUDIANTE: TEST -->
+    <section id="vistaTest" class="hidden">
+      <div class="info-estudiante" id="infoEstudiante"></div>
+      <div class="progreso-wrap">
+        <div class="progreso-text" id="textoProgreso">Pregunta 1 de 20</div>
+        <div class="progreso-barra"><div class="progreso-fill" id="fillProgreso" style="width:5%"></div></div>
+        <div class="progreso-text" id="contadorRespondidas">0 / 20</div>
+      </div>
+      <div id="contenedorPregunta"></div>
+      <div class="indicadores" id="indicadores"></div>
+      <div class="nav-pregunta">
+        <div class="izq">
+          <button class="btn btn-ghost" id="btnAnterior">← Anterior</button>
+        </div>
+        <div>
+          <button class="btn btn-primary" id="btnSiguiente">Siguiente →</button>
+          <button class="btn btn-primary hidden" id="btnEnviar">Enviar prueba ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA ESTUDIANTE: RESULTADO -->
+    <section id="vistaResultado" class="card hidden">
+      <div class="resultado">
+        <div class="resultado-badge">✓</div>
+        <h2 id="resTitulo">¡Prueba completada!</h2>
+        <p class="saludo" id="resSaludo">Gracias por participar en la evaluación diagnóstica.</p>
+        <div class="puntaje-grande" id="resPuntaje">0<span>/20</span></div>
+        <div class="puntaje-label">Puntaje obtenido</div>
+        <div class="resultado-meta" id="resMeta"></div>
+        <p class="resultado-msg">
+          Tu desempeño en este diagnóstico servirá para ajustar el ritmo de las primeras unidades. Los resultados detallados serán revisados por el docente para diseñar actividades de refuerzo según las áreas que más lo requieran.
+        </p>
+        <div style="margin-top:32px">
+          <button class="btn btn-ghost" id="btnNuevoIntento">Cerrar sesión</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA DOCENTE -->
+    <section id="vistaDocente" class="hidden">
+      <div class="card-head" style="background:transparent;border:none;padding:0 0 24px">
+        <div class="etiqueta">Panel del docente</div>
+        <h2>Resultados de la sesión</h2>
+        <p class="sub">Historial de intentos realizados durante la sesión actual del navegador. Los datos se preservan localmente.</p>
+      </div>
+
+      <div class="docente-resumen" id="docResumen"></div>
+
+      <div class="tabs">
+        <button class="tab activa" data-tab="estudiantes">Estudiantes</button>
+        <button class="tab" data-tab="items">Análisis por ítem</button>
+      </div>
+
+      <div class="tabla-wrap" id="tabEstudiantes">
+        <div class="tabla-head">
+          <h3>Historial de intentos</h3>
+          <div class="acciones">
+            <button class="btn btn-export" id="btnExportXLSX">⬇ Exportar a Excel (.xlsx)</button>
+            <button class="btn btn-ghost" id="btnExportCSV">⬇ CSV</button>
+            <button class="btn btn-danger" id="btnLimpiar">Limpiar historial</button>
+          </div>
+        </div>
+        <div id="tablaIntentos"></div>
+      </div>
+
+      <div class="tabla-wrap hidden" id="tabItems">
+        <div class="tabla-head">
+          <h3>Desempeño por ítem (% de aciertos)</h3>
+          <div class="acciones">
+            <button class="btn btn-export" id="btnExportItems">⬇ Exportar análisis</button>
+          </div>
+        </div>
+        <div id="tablaItems"></div>
+      </div>
+    </section>
+
+    <div class="pie">Instituto Superior Tecnológico CGE · DR. Víctor Manuel Reyes · 2026-I</div>
+  </main>
+</div>
+
+<!-- Modal de confirmación -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="modalTitulo">Confirmación</h3>
+    <p id="modalMensaje">¿Estás seguro?</p>
+    <div class="modal-acciones">
+      <button class="btn btn-ghost" id="modalCancelar">Cancelar</button>
+      <button class="btn btn-primary" id="modalConfirmar">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   BANCO DE PREGUNTAS - 20 ítems contextualizados al sector salud
+   Cubre las 5 áreas temáticas según los sílabos de Ambato y Riobamba.
+   ===================================================================== */
+const BANCO_PREGUNTAS = [
+  // ÁREA 1: Fundamentos de Estadística (4 ítems)
+  {
+    id: "Q01",
+    area: "Fundamentos de estadística",
+    enunciado: "En el servicio de Emergencias se registra la temperatura corporal de cada paciente que ingresa. ¿Cuál de las siguientes opciones describe mejor a un 'dato estadístico'?",
+    opciones: [
+      "Es la opinión del enfermero sobre el estado del paciente.",
+      "Es un valor observado o registrado de una variable en una unidad de estudio.",
+      "Es una conclusión final de la investigación clínica.",
+      "Es siempre un número entero obtenido de un examen de laboratorio."
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q02",
+    area: "Fundamentos de estadística",
+    enunciado: "Una enfermera del Hospital de Ambato resume el promedio de presión arterial de los 50 pacientes ingresados durante mayo. Esta tarea corresponde principalmente a:",
+    opciones: [
+      "Estadística inferencial",
+      "Estadística descriptiva",
+      "Muestreo probabilístico",
+      "Diseño experimental"
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q03",
+    area: "Fundamentos de estadística",
+    enunciado: "A partir de los datos de una muestra de 200 pacientes con dengue en Riobamba, se busca estimar la proporción de casos graves en toda la provincia. Esta actividad corresponde a:",
+    opciones: [
+      "Estadística descriptiva",
+      "Estadística inferencial",
+      "Tabulación cruzada",
+      "Codificación de variables"
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q04",
+    area: "Fundamentos de estadística",
+    enunciado: "¿Cuál es el objeto principal de estudio de la estadística aplicada en ciencias de la salud?",
+    opciones: [
+      "Diagnosticar enfermedades de manera individualizada.",
+      "Recolectar, organizar, analizar e interpretar datos para la toma de decisiones.",
+      "Reemplazar el criterio clínico del profesional sanitario.",
+      "Asegurar que todos los pacientes tengan la misma evolución."
+    ],
+    correcta: 1
+  },
+
+  // ÁREA 2: Variables y operacionalización (4 ítems)
+  {
+    id: "Q05",
+    area: "Variables y operacionalización",
+    enunciado: "La variable 'tipo de sangre' (A, B, AB, O) registrada en la historia clínica corresponde a una escala:",
+    opciones: [
+      "Nominal",
+      "Ordinal",
+      "De intervalo",
+      "De razón"
+    ],
+    correcta: 0
+  },
+  {
+    id: "Q06",
+    area: "Variables y operacionalización",
+    enunciado: "En una escala de dolor postoperatorio clasificada como 'leve', 'moderado' y 'severo', ¿qué tipo de variable estás registrando?",
+    opciones: [
+      "Cuantitativa continua",
+      "Nominal",
+      "Ordinal",
+      "De razón"
+    ],
+    correcta: 2
+  },
+  {
+    id: "Q07",
+    area: "Variables y operacionalización",
+    enunciado: "El peso corporal (en kilogramos) de los pacientes ingresados a emergencia es una variable:",
+    opciones: [
+      "Nominal",
+      "Ordinal",
+      "Cuantitativa de razón",
+      "Cualitativa dicotómica"
+    ],
+    correcta: 2
+  },
+  {
+    id: "Q08",
+    area: "Variables y operacionalización",
+    enunciado: "Al codificar el sexo del paciente como 1 = masculino y 2 = femenino en una base de datos, los números 1 y 2:",
+    opciones: [
+      "Indican que el sexo femenino vale el doble que el masculino.",
+      "Son etiquetas numéricas que no implican orden ni magnitud.",
+      "Representan un orden jerárquico entre categorías.",
+      "Permiten calcular un promedio entre sexos."
+    ],
+    correcta: 1
+  },
+
+  // ÁREA 3: Estadística descriptiva y herramientas (4 ítems)
+  {
+    id: "Q09",
+    area: "Estadística descriptiva y herramientas",
+    enunciado: "En una tabla de frecuencias sobre síntomas reportados por 80 pacientes, la 'frecuencia absoluta' del síntoma 'fiebre' corresponde a:",
+    opciones: [
+      "El porcentaje de pacientes con fiebre.",
+      "El número de pacientes que reportaron fiebre.",
+      "La probabilidad de tener fiebre.",
+      "La suma acumulada de los demás síntomas."
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q10",
+    area: "Estadística descriptiva y herramientas",
+    enunciado: "Para presentar visualmente la distribución porcentual de los grupos sanguíneos en una sala de emergencias, el gráfico más adecuado es:",
+    opciones: [
+      "Histograma de barras continuas",
+      "Diagrama de dispersión",
+      "Gráfico de pastel o tipo torta",
+      "Gráfico de líneas de tendencia"
+    ],
+    correcta: 2
+  },
+  {
+    id: "Q11",
+    area: "Estadística descriptiva y herramientas",
+    enunciado: "En Excel, la función =CONTAR.SI(B2:B100,\"Femenino\") sirve principalmente para:",
+    opciones: [
+      "Calcular el promedio de la columna B.",
+      "Contar cuántas celdas del rango cumplen una condición específica.",
+      "Sumar valores numéricos del rango B2:B100.",
+      "Buscar y reemplazar la palabra 'Femenino'."
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q12",
+    area: "Estadística descriptiva y herramientas",
+    enunciado: "En SPSS, la 'Vista de variables' permite principalmente:",
+    opciones: [
+      "Ver los datos crudos cargados en filas y columnas.",
+      "Definir el nombre, tipo, etiquetas y escala de medición de cada variable.",
+      "Ejecutar pruebas estadísticas inferenciales.",
+      "Imprimir reportes en formato APA."
+    ],
+    correcta: 1
+  },
+
+  // ÁREA 4: Medidas de tendencia central y forma (5 ítems)
+  {
+    id: "Q13",
+    area: "Tendencia central y forma",
+    enunciado: "Se registran las edades de 5 pacientes: 22, 25, 28, 30 y 40 años. ¿Cuál es la media (promedio) de las edades?",
+    opciones: [
+      "27 años",
+      "28 años",
+      "29 años",
+      "30 años"
+    ],
+    correcta: 2
+  },
+  {
+    id: "Q14",
+    area: "Tendencia central y forma",
+    enunciado: "En la siguiente lista de pulsaciones por minuto: 70, 72, 75, 78, 80, ¿cuál es la mediana?",
+    opciones: [
+      "72",
+      "75",
+      "78",
+      "80"
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q15",
+    area: "Tendencia central y forma",
+    enunciado: "Si en un turno de enfermería los síntomas más frecuentes son: cefalea, cefalea, náusea, tos, cefalea, fiebre, cefalea. ¿Cuál es la moda?",
+    opciones: [
+      "Tos",
+      "Fiebre",
+      "Náusea",
+      "Cefalea"
+    ],
+    correcta: 3
+  },
+  {
+    id: "Q16",
+    area: "Tendencia central y forma",
+    enunciado: "Para una variable cualitativa nominal como 'tipo de vacuna aplicada', la medida de tendencia central más apropiada es:",
+    opciones: [
+      "La media aritmética",
+      "La mediana",
+      "La moda",
+      "La desviación estándar"
+    ],
+    correcta: 2
+  },
+  {
+    id: "Q17",
+    area: "Tendencia central y forma",
+    enunciado: "Si el cuartil 1 (Q1) del tiempo de espera en triaje es 15 minutos, esto significa que:",
+    opciones: [
+      "El 25% de los pacientes esperaron 15 minutos o menos.",
+      "El 75% de los pacientes esperaron exactamente 15 minutos.",
+      "El tiempo promedio de espera fue de 15 minutos.",
+      "Nadie esperó más de 15 minutos."
+    ],
+    correcta: 0
+  },
+
+  // ÁREA 5: Recolección digital de datos (3 ítems)
+  {
+    id: "Q18",
+    area: "Recolección digital de datos",
+    enunciado: "Al diseñar un cuestionario en Google Forms para recolectar datos sobre satisfacción del paciente, ¿qué tipo de pregunta es más adecuado para registrar el nivel de satisfacción del 1 al 5?",
+    opciones: [
+      "Pregunta de respuesta corta abierta",
+      "Pregunta de opción múltiple o escala lineal",
+      "Pregunta de carga de archivo",
+      "Pregunta tipo párrafo de texto libre"
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q19",
+    area: "Recolección digital de datos",
+    enunciado: "Una ventaja importante de utilizar Google Forms en una recolección de datos de campo en enfermería comunitaria es que:",
+    opciones: [
+      "Garantiza que todos los encuestados respondan con sinceridad.",
+      "Permite descargar las respuestas en formato hoja de cálculo lista para análisis.",
+      "Reemplaza completamente la validez del instrumento.",
+      "Realiza automáticamente pruebas estadísticas inferenciales."
+    ],
+    correcta: 1
+  },
+  {
+    id: "Q20",
+    area: "Recolección digital de datos",
+    enunciado: "Antes de aplicar un cuestionario a una muestra real de pacientes, una buena práctica metodológica es:",
+    opciones: [
+      "Eliminar todas las preguntas que parezcan difíciles.",
+      "Realizar un pilotaje del instrumento con un pequeño grupo para detectar errores.",
+      "Publicar los resultados antes de aplicarlo.",
+      "Cambiar las preguntas durante la aplicación según las respuestas."
+    ],
+    correcta: 1
+  }
+];
+
+/* =====================================================================
+   ESTADO DE LA APLICACIÓN
+   ===================================================================== */
+const STORAGE_KEY = 'istcge_diagnostico_2026I';
+
+let estado = {
+  estudiante: null,
+  preguntasOrden: [],      // orden aleatorio de preguntas para este intento
+  opcionesOrden: {},       // mapeo de orden de opciones por pregunta (para evitar fraude)
+  respuestas: {},          // {idPregunta: indiceOpcionElegidaEnElOrdenOriginal}
+  indiceActual: 0,
+  intentoActivo: false
+};
+
+// Historial persistente en localStorage
+function cargarHistorial(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function guardarHistorial(historial){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(historial)); }catch(e){}
+}
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function escapeHtml(s){
+  if(s==null) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function ahoraISO(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+/* =====================================================================
+   ROUTER DE VISTAS
+   ===================================================================== */
+const vistas = ['vistaIngreso','vistaTest','vistaResultado','vistaDocente'];
+function mostrarVista(id){
+  vistas.forEach(v=>{
+    const el = document.getElementById(v);
+    if(el) el.classList.toggle('hidden', v!==id);
+  });
+}
+
+/* =====================================================================
+   FORMULARIO DE INGRESO - LÓGICA DEPENDIENTE SEDE→CARRERA
+   ===================================================================== */
+const selSede = document.getElementById('sede');
+const selCarrera = document.getElementById('carrera');
+
+selSede.addEventListener('change', ()=>{
+  const sede = selSede.value;
+  selCarrera.innerHTML = '';
+  if(!sede){
+    selCarrera.disabled = true;
+    selCarrera.innerHTML = '<option value="">Primero selecciona una sede</option>';
+    return;
+  }
+  selCarrera.disabled = false;
+  selCarrera.innerHTML = '<option value="">Selecciona una carrera</option>';
+  if(sede === 'Ambato'){
+    selCarrera.innerHTML += '<option value="Enfermería">Enfermería</option>';
+    selCarrera.innerHTML += '<option value="Emergencias Médicas">Emergencias Médicas</option>';
+  } else if(sede === 'Riobamba'){
+    selCarrera.innerHTML += '<option value="Enfermería">Enfermería</option>';
+  }
+});
+
+document.getElementById('formIngreso').addEventListener('submit', e=>{
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const datos = {
+    nombre:   (fd.get('nombre')||'').toString().trim(),
+    cedula:   (fd.get('cedula')||'').toString().trim(),
+    sede:     fd.get('sede'),
+    carrera:  fd.get('carrera'),
+    sexo:     fd.get('sexo'),
+    edad:     (fd.get('edad')||'').toString().trim(),
+    telefono: (fd.get('telefono')||'').toString().trim(),
+    correo:   (fd.get('correo')||'').toString().trim()
+  };
+
+  // Validación
+  let valido = true;
+  ['nombre','cedula','sede','carrera','sexo','edad','telefono','correo'].forEach(k=>{
+    const el = document.getElementById(k).closest('.field');
+    if(!datos[k]){ el.classList.add('error'); valido=false; }
+    else el.classList.remove('error');
+  });
+  if(datos.cedula && !/^[0-9]{6,15}$/.test(datos.cedula)){
+    document.getElementById('cedula').closest('.field').classList.add('error'); valido=false;
+  }
+  if(datos.edad){
+    const ed = parseInt(datos.edad,10);
+    if(isNaN(ed)||ed<16||ed>80){
+      document.getElementById('edad').closest('.field').classList.add('error'); valido=false;
+    }
+  }
+  if(datos.telefono && !/^[0-9+\s\-]{7,15}$/.test(datos.telefono)){
+    document.getElementById('telefono').closest('.field').classList.add('error'); valido=false;
+  }
+  if(datos.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo)){
+    document.getElementById('correo').closest('.field').classList.add('error'); valido=false;
+  }
+  if(!valido) return;
+
+  iniciarPrueba(datos);
+});
+
+/* =====================================================================
+   INICIO DE LA PRUEBA - ALEATORIZACIÓN
+   ===================================================================== */
+function iniciarPrueba(datos){
+  estado.estudiante = {
+    ...datos,
+    inicio: ahoraISO()
+  };
+
+  // Aleatorizar el ORDEN DE PRESENTACIÓN de las preguntas (antifraude)
+  estado.preguntasOrden = shuffle(BANCO_PREGUNTAS.map(p => p.id));
+
+  // Aleatorizar el ORDEN DE LAS OPCIONES de cada pregunta
+  estado.opcionesOrden = {};
+  BANCO_PREGUNTAS.forEach(p=>{
+    const indices = p.opciones.map((_,i)=>i);
+    estado.opcionesOrden[p.id] = shuffle(indices);
+  });
+
+  estado.respuestas = {};
+  estado.indiceActual = 0;
+  estado.intentoActivo = true;
+
+  document.getElementById('infoEstudiante').innerHTML =
+    `<strong>${escapeHtml(datos.nombre)}</strong> · ${escapeHtml(datos.cedula)} · Sede ${escapeHtml(datos.sede)} · ${escapeHtml(datos.carrera)}`;
+
+  mostrarVista('vistaTest');
+  renderizarPregunta();
+}
+
+/* =====================================================================
+   RENDERIZADO DE PREGUNTAS
+   ===================================================================== */
+function preguntaActual(){
+  const id = estado.preguntasOrden[estado.indiceActual];
+  return BANCO_PREGUNTAS.find(p=>p.id===id);
+}
+
+function renderizarPregunta(){
+  const p = preguntaActual();
+  const total = estado.preguntasOrden.length;
+  const orden = estado.opcionesOrden[p.id];
+  const respuestaGuardada = estado.respuestas[p.id]; // índice en orden ORIGINAL
+
+  const html = `
+    <div class="pregunta-card">
+      <div class="num-pregunta">Pregunta ${estado.indiceActual+1} de ${total}</div>
+      <div class="area-tema">${escapeHtml(p.area)}</div>
+      <div class="enunciado">${escapeHtml(p.enunciado)}</div>
+      <div class="opciones">
+        ${orden.map((idxOriginal,posVisible)=>{
+          const letra = String.fromCharCode(65+posVisible);
+          const seleccionada = respuestaGuardada === idxOriginal;
+          return `
+            <label class="opcion ${seleccionada?'seleccionada':''}" data-original="${idxOriginal}">
+              <input type="radio" name="resp" value="${idxOriginal}" ${seleccionada?'checked':''}>
+              <span class="opcion-letra">${letra}.</span>
+              <span class="opcion-texto">${escapeHtml(p.opciones[idxOriginal])}</span>
+            </label>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('contenedorPregunta').innerHTML = html;
+
+  // Listeners de opciones
+  document.querySelectorAll('.opcion').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const idxOriginal = parseInt(el.dataset.original,10);
+      estado.respuestas[p.id] = idxOriginal;
+      el.querySelector('input').checked = true;
+      document.querySelectorAll('.opcion').forEach(o=>o.classList.remove('seleccionada'));
+      el.classList.add('seleccionada');
+      actualizarContadores();
+    });
+  });
+
+  actualizarContadores();
+  renderizarIndicadores();
+  actualizarBotones();
+}
+
+function actualizarContadores(){
+  const total = estado.preguntasOrden.length;
+  const respondidas = Object.keys(estado.respuestas).length;
+  const pct = ((estado.indiceActual+1)/total)*100;
+  document.getElementById('fillProgreso').style.width = pct+'%';
+  document.getElementById('textoProgreso').textContent = `Pregunta ${estado.indiceActual+1} de ${total}`;
+  document.getElementById('contadorRespondidas').textContent = `${respondidas} / ${total}`;
+}
+
+function renderizarIndicadores(){
+  const cont = document.getElementById('indicadores');
+  cont.innerHTML = estado.preguntasOrden.map((id,i)=>{
+    const respondida = estado.respuestas[id] !== undefined;
+    const actual = i === estado.indiceActual;
+    return `<button class="indicador ${respondida?'respondida':''} ${actual?'actual':''}" data-i="${i}">${i+1}</button>`;
+  }).join('');
+  cont.querySelectorAll('.indicador').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      estado.indiceActual = parseInt(b.dataset.i,10);
+      renderizarPregunta();
+    });
+  });
+}
+
+function actualizarBotones(){
+  const total = estado.preguntasOrden.length;
+  document.getElementById('btnAnterior').disabled = estado.indiceActual === 0;
+  const esUltima = estado.indiceActual === total-1;
+  document.getElementById('btnSiguiente').classList.toggle('hidden', esUltima);
+  document.getElementById('btnEnviar').classList.toggle('hidden', !esUltima);
+}
+
+document.getElementById('btnAnterior').addEventListener('click', ()=>{
+  if(estado.indiceActual>0){ estado.indiceActual--; renderizarPregunta(); }
+});
+document.getElementById('btnSiguiente').addEventListener('click', ()=>{
+  if(estado.indiceActual < estado.preguntasOrden.length-1){
+    estado.indiceActual++; renderizarPregunta();
+  }
+});
+
+/* =====================================================================
+   ENVIAR PRUEBA - CALIFICACIÓN
+   ===================================================================== */
+document.getElementById('btnEnviar').addEventListener('click', ()=>{
+  const respondidas = Object.keys(estado.respuestas).length;
+  const total = estado.preguntasOrden.length;
+
+  if(respondidas < total){
+    abrirModal(
+      'Aún quedan preguntas sin responder',
+      `Has respondido ${respondidas} de ${total} preguntas. Las preguntas sin responder se calificarán como incorrectas. ¿Deseas enviar la prueba de todas formas?`,
+      ()=>finalizarPrueba()
+    );
+  } else {
+    abrirModal(
+      'Confirmar envío',
+      '¿Estás seguro de que deseas enviar tu prueba? No podrás modificar tus respuestas después.',
+      ()=>finalizarPrueba()
+    );
+  }
+});
+
+function finalizarPrueba(){
+  // Calcular puntaje
+  let puntaje = 0;
+  const detalleItems = [];
+  BANCO_PREGUNTAS.forEach(p=>{
+    const respuesta = estado.respuestas[p.id];
+    const acertado = respuesta === p.correcta;
+    if(acertado) puntaje++;
+    detalleItems.push({
+      id: p.id,
+      area: p.area,
+      respondida: respuesta !== undefined,
+      acertado: acertado
+    });
+  });
+
+  const total = BANCO_PREGUNTAS.length;
+  const fin = ahoraISO();
+
+  // Guardar en historial
+  const historial = cargarHistorial();
+  const intento = {
+    id: 'INT-'+Date.now(),
+    nombre:   estado.estudiante.nombre,
+    cedula:   estado.estudiante.cedula,
+    sede:     estado.estudiante.sede,
+    carrera:  estado.estudiante.carrera,
+    sexo:     estado.estudiante.sexo,
+    edad:     estado.estudiante.edad,
+    telefono: estado.estudiante.telefono,
+    correo:   estado.estudiante.correo,
+    puntaje:  puntaje,
+    total:    total,
+    porcentaje: Math.round((puntaje/total)*100),
+    inicio:   estado.estudiante.inicio,
+    fin:      fin,
+    detalleItems: detalleItems
+  };
+  historial.push(intento);
+  guardarHistorial(historial);
+
+  // Mostrar resultado al estudiante (SOLO puntaje, sin detalle)
+  document.getElementById('resTitulo').textContent = `¡Excelente trabajo, ${estado.estudiante.nombre.split(' ')[0]}!`;
+  document.getElementById('resSaludo').textContent = 'Has completado la prueba diagnóstica de Análisis de Datos de Investigación.';
+  document.getElementById('resPuntaje').innerHTML = `${puntaje}<span>/${total}</span>`;
+  document.getElementById('resMeta').innerHTML = `
+    <div class="meta-item"><div class="k">Estudiante</div><div class="v">${escapeHtml(estado.estudiante.nombre)}</div></div>
+    <div class="meta-item"><div class="k">Cédula</div><div class="v">${escapeHtml(estado.estudiante.cedula)}</div></div>
+    <div class="meta-item"><div class="k">Sede</div><div class="v">${escapeHtml(estado.estudiante.sede)}</div></div>
+    <div class="meta-item"><div class="k">Carrera</div><div class="v">${escapeHtml(estado.estudiante.carrera)}</div></div>
+    <div class="meta-item"><div class="k">Correo</div><div class="v">${escapeHtml(estado.estudiante.correo)}</div></div>
+  `;
+
+  estado.intentoActivo = false;
+  mostrarVista('vistaResultado');
+  cerrarModal();
+}
+
+document.getElementById('btnNuevoIntento').addEventListener('click', ()=>{
+  // Limpiar y volver al ingreso
+  document.getElementById('formIngreso').reset();
+  selCarrera.disabled = true;
+  selCarrera.innerHTML = '<option value="">Primero selecciona una sede</option>';
+  estado = { estudiante:null, preguntasOrden:[], opcionesOrden:{}, respuestas:{}, indiceActual:0, intentoActivo:false };
+  mostrarVista('vistaIngreso');
+});
+
+/* =====================================================================
+   MODAL
+   ===================================================================== */
+const modal = document.getElementById('modal');
+let modalCallback = null;
+function abrirModal(titulo, mensaje, onConfirm){
+  document.getElementById('modalTitulo').textContent = titulo;
+  document.getElementById('modalMensaje').textContent = mensaje;
+  modalCallback = onConfirm;
+  modal.classList.add('activo');
+}
+function cerrarModal(){ modal.classList.remove('activo'); modalCallback=null; }
+document.getElementById('modalCancelar').addEventListener('click', cerrarModal);
+document.getElementById('modalConfirmar').addEventListener('click', ()=>{
+  if(modalCallback) modalCallback();
+  cerrarModal();
+});
+
+/* =====================================================================
+   PANEL DEL DOCENTE
+   ===================================================================== */
+const toggleRol = document.getElementById('toggleRol');
+toggleRol.querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    toggleRol.querySelectorAll('button').forEach(x=>x.classList.remove('activo'));
+    b.classList.add('activo');
+    if(b.dataset.rol === 'docente'){
+      if(estado.intentoActivo){
+        abrirModal(
+          'Hay un intento en curso',
+          'Si cambias a vista docente perderás el progreso del intento actual. ¿Deseas continuar?',
+          ()=>{
+            estado.intentoActivo = false;
+            renderizarDocente();
+            mostrarVista('vistaDocente');
+          }
+        );
+        // Si cancela, revertir el toggle
+        document.getElementById('modalCancelar').addEventListener('click', ()=>{
+          toggleRol.querySelector('[data-rol="estudiante"]').classList.add('activo');
+          b.classList.remove('activo');
+        }, {once:true});
+      } else {
+        renderizarDocente();
+        mostrarVista('vistaDocente');
+      }
+    } else {
+      mostrarVista('vistaIngreso');
+    }
+  });
+});
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activa'));
+    t.classList.add('activa');
+    const tab = t.dataset.tab;
+    document.getElementById('tabEstudiantes').classList.toggle('hidden', tab!=='estudiantes');
+    document.getElementById('tabItems').classList.toggle('hidden', tab!=='items');
+  });
+});
+
+function renderizarDocente(){
+  const historial = cargarHistorial();
+
+  // Resumen estadístico
+  const resumen = document.getElementById('docResumen');
+  if(historial.length === 0){
+    resumen.innerHTML = `
+      <div class="stat-card"><div class="label">Intentos</div><div class="valor">0</div><div class="extra">Sin registros</div></div>
+      <div class="stat-card"><div class="label">Promedio</div><div class="valor">—</div><div class="extra">No disponible</div></div>
+      <div class="stat-card"><div class="label">Mejor puntaje</div><div class="valor">—</div><div class="extra">No disponible</div></div>
+      <div class="stat-card"><div class="label">Aprobados (≥11)</div><div class="valor">—</div><div class="extra">No disponible</div></div>
+    `;
+  } else {
+    const promedio = (historial.reduce((s,h)=>s+h.puntaje,0)/historial.length).toFixed(1);
+    const mejor = Math.max(...historial.map(h=>h.puntaje));
+    const aprobados = historial.filter(h=>h.puntaje>=11).length;
+    resumen.innerHTML = `
+      <div class="stat-card"><div class="label">Intentos</div><div class="valor">${historial.length}</div><div class="extra">Registrados en esta sesión</div></div>
+      <div class="stat-card"><div class="label">Promedio</div><div class="valor">${promedio}</div><div class="extra">de 20 puntos</div></div>
+      <div class="stat-card"><div class="label">Mejor puntaje</div><div class="valor">${mejor}</div><div class="extra">de 20 puntos</div></div>
+      <div class="stat-card"><div class="label">Aprobados (≥11)</div><div class="valor">${aprobados}</div><div class="extra">${((aprobados/historial.length)*100).toFixed(0)}% del total</div></div>
+    `;
+  }
+
+  // Tabla de intentos
+  const tablaIntentos = document.getElementById('tablaIntentos');
+  if(historial.length === 0){
+    tablaIntentos.innerHTML = `
+      <div class="vacio">
+        <div class="vacio-icon">📋</div>
+        <p>Aún no hay intentos registrados en esta sesión.</p>
+      </div>
+    `;
+  } else {
+    const filas = historial.map((h,i)=>{
+      let badgeClass = 'badge-bajo';
+      if(h.puntaje>=14) badgeClass='badge-alto';
+      else if(h.puntaje>=11) badgeClass='badge-medio';
+      return `
+        <tr>
+          <td>${i+1}</td>
+          <td><strong>${escapeHtml(h.nombre)}</strong></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">${escapeHtml(h.cedula)}</span></td>
+          <td>${escapeHtml(h.sexo||'—')}</td>
+          <td>${escapeHtml(String(h.edad||'—'))}</td>
+          <td style="font-size:12.5px">${escapeHtml(h.telefono||'—')}</td>
+          <td style="font-size:12px;color:var(--gris-4)">${escapeHtml(h.correo||'—')}</td>
+          <td><span class="badge-sede">${escapeHtml(h.sede)}</span></td>
+          <td>${escapeHtml(h.carrera)}</td>
+          <td><span class="badge-puntaje ${badgeClass}">${h.puntaje}/${h.total}</span></td>
+          <td>${h.porcentaje}%</td>
+          <td style="font-size:12px;color:var(--gris-4)">${h.fin}</td>
+        </tr>
+      `;
+    }).join('');
+    tablaIntentos.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Nombre</th><th>Cédula</th><th>Sexo</th><th>Edad</th><th>Teléfono</th><th>Correo</th><th>Sede</th><th>Carrera</th><th>Puntaje</th><th>%</th><th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>${filas}</tbody>
+      </table>
+    `;
+  }
+
+  // Análisis por ítem
+  renderizarItems(historial);
+}
+
+function renderizarItems(historial){
+  const cont = document.getElementById('tablaItems');
+  if(historial.length === 0){
+    cont.innerHTML = `
+      <div class="vacio">
+        <div class="vacio-icon">📊</div>
+        <p>Se necesitan intentos registrados para analizar el desempeño por ítem.</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Calcular estadísticas por pregunta
+  const statsItems = BANCO_PREGUNTAS.map(p=>{
+    let aciertos = 0, respondidas = 0;
+    historial.forEach(h=>{
+      const det = h.detalleItems?.find(d=>d.id===p.id);
+      if(det){
+        if(det.respondida) respondidas++;
+        if(det.acertado) aciertos++;
+      }
+    });
+    const pct = historial.length>0 ? Math.round((aciertos/historial.length)*100) : 0;
+    return {
+      id: p.id,
+      area: p.area,
+      enunciado: p.enunciado,
+      aciertos, respondidas, total: historial.length, pct
+    };
+  });
+
+  const filas = statsItems.map(s=>{
+    let barraClass = 'barra-baja';
+    if(s.pct >= 70) barraClass = 'barra-alta';
+    else if(s.pct >= 50) barraClass = 'barra-media';
+    return `
+      <div class="item-row">
+        <div class="item-num">${s.id}</div>
+        <div>
+          <div class="item-enunciado">${escapeHtml(s.enunciado.substring(0,90))}${s.enunciado.length>90?'…':''}</div>
+          <div class="item-area">${escapeHtml(s.area)}</div>
+        </div>
+        <div class="barra-acierto"><div class="barra-acierto-fill ${barraClass}" style="width:${s.pct}%"></div></div>
+        <div class="item-stats"><strong>${s.pct}%</strong> · ${s.aciertos}/${s.total}</div>
+      </div>
+    `;
+  }).join('');
+
+  cont.innerHTML = filas;
+}
+
+/* =====================================================================
+   EXPORTACIÓN A EXCEL Y CSV
+   ===================================================================== */
+document.getElementById('btnExportXLSX').addEventListener('click', exportarExcel);
+document.getElementById('btnExportCSV').addEventListener('click', exportarCSV);
+document.getElementById('btnExportItems').addEventListener('click', exportarItems);
+document.getElementById('btnLimpiar').addEventListener('click', ()=>{
+  abrirModal(
+    'Limpiar historial',
+    'Esta acción eliminará TODOS los intentos registrados en esta sesión del navegador. No se puede deshacer. ¿Deseas continuar?',
+    ()=>{
+      localStorage.removeItem(STORAGE_KEY);
+      renderizarDocente();
+    }
+  );
+});
+
+function exportarExcel(){
+  const historial = cargarHistorial();
+  if(historial.length===0){
+    abrirModal('Sin datos','No hay intentos registrados para exportar.',()=>{});
+    return;
+  }
+
+  // Hoja 1: Resultados
+  const datosResultados = historial.map((h,i)=>({
+    '#': i+1,
+    'Nombre': h.nombre,
+    'Cédula': h.cedula,
+    'Sexo': h.sexo || '',
+    'Edad': h.edad || '',
+    'Teléfono': h.telefono || '',
+    'Correo': h.correo || '',
+    'Sede': h.sede,
+    'Carrera': h.carrera,
+    'Puntaje': h.puntaje,
+    'Total': h.total,
+    'Porcentaje': h.porcentaje + '%',
+    'Inicio': h.inicio,
+    'Fin': h.fin
+  }));
+
+  // Hoja 2: Análisis por ítem
+  const statsItems = BANCO_PREGUNTAS.map(p=>{
+    let aciertos = 0;
+    historial.forEach(h=>{
+      const det = h.detalleItems?.find(d=>d.id===p.id);
+      if(det?.acertado) aciertos++;
+    });
+    return {
+      'ID': p.id,
+      'Área temática': p.area,
+      'Pregunta': p.enunciado,
+      'Aciertos': aciertos,
+      'Total intentos': historial.length,
+      '% aciertos': historial.length>0 ? Math.round((aciertos/historial.length)*100)+'%' : '0%'
+    };
+  });
+
+  // Hoja 3: Detalle por estudiante e ítem
+  const detalleCompleto = [];
+  historial.forEach(h=>{
+    h.detalleItems?.forEach(d=>{
+      const p = BANCO_PREGUNTAS.find(x=>x.id===d.id);
+      detalleCompleto.push({
+        'Nombre': h.nombre,
+        'Cédula': h.cedula,
+        'Sede': h.sede,
+        'Carrera': h.carrera,
+        'ID ítem': d.id,
+        'Área': p?.area || '',
+        '¿Respondió?': d.respondida ? 'Sí':'No',
+        '¿Acertó?': d.acertado ? 'Sí':'No',
+        'Fecha': h.fin
+      });
+    });
+  });
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(datosResultados), 'Resultados');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(statsItems), 'Análisis por ítem');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detalleCompleto), 'Detalle estudiante-ítem');
+
+  const fecha = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Diagnostico_AnalisisDatos_${fecha}.xlsx`);
+}
+
+function exportarCSV(){
+  const historial = cargarHistorial();
+  if(historial.length===0){
+    abrirModal('Sin datos','No hay intentos registrados para exportar.',()=>{});
+    return;
+  }
+  const headers = ['#','Nombre','Cédula','Sexo','Edad','Teléfono','Correo','Sede','Carrera','Puntaje','Total','Porcentaje','Inicio','Fin'];
+  const filas = historial.map((h,i)=>[
+    i+1, h.nombre, h.cedula, h.sexo||'', h.edad||'', h.telefono||'', h.correo||'',
+    h.sede, h.carrera, h.puntaje, h.total, h.porcentaje+'%', h.inicio, h.fin
+  ]);
+  let csv = '\uFEFF'; // BOM para que Excel respete tildes
+  csv += headers.join(';') + '\n';
+  filas.forEach(f=>{
+    csv += f.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';') + '\n';
+  });
+  descargarBlob(csv, `Diagnostico_AnalisisDatos_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8');
+}
+
+function exportarItems(){
+  const historial = cargarHistorial();
+  if(historial.length===0){
+    abrirModal('Sin datos','No hay intentos registrados para exportar.',()=>{});
+    return;
+  }
+  const statsItems = BANCO_PREGUNTAS.map(p=>{
+    let aciertos = 0;
+    historial.forEach(h=>{
+      const det = h.detalleItems?.find(d=>d.id===p.id);
+      if(det?.acertado) aciertos++;
+    });
+    return {
+      'ID': p.id,
+      'Área': p.area,
+      'Pregunta': p.enunciado,
+      'Aciertos': aciertos,
+      'Intentos': historial.length,
+      '% aciertos': historial.length>0 ? Math.round((aciertos/historial.length)*100) : 0
+    };
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(statsItems), 'Análisis por ítem');
+  XLSX.writeFile(wb, `Analisis_Items_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+function descargarBlob(contenido, nombre, mime){
+  const blob = new Blob([contenido], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+/* =====================================================================
+   INICIO
+   ===================================================================== */
+mostrarVista('vistaIngreso');
+</script>
+</body>
+</html>
